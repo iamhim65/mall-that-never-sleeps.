@@ -90,16 +90,13 @@ function makeMall(){
  const themes=['ABANDONED SCHOOL','NIGHT HOSPITAL','SUNKEN AQUARIUM','OLD HOTEL','UNDERGROUND CITY','INDOOR FOREST'];
  const shuffled=themes.slice().sort(()=>rand()-.5),zoneColors=[0x526c80,0x547b86,0x287b91,0x79604c,0x665b79,0x3d7554];
  for(let si=0;si<2;si++)for(let zi=0;zi<3;zi++){const side=si===0?-1:1,z=-27+zi*27,x=side*32,theme=shuffled[si*3+zi],col=zoneColors[themes.indexOf(theme)];
- const wingFloor=new THREE.Mesh(new THREE.PlaneGeometry(12,16),new THREE.MeshStandardMaterial({color:col,roughness:.9}));wingFloor.rotation.x=-Math.PI/2;wingFloor.position.set(x,.015,z);scene.add(wingFloor);
+ const wingFloor=new THREE.Mesh(new THREE.PlaneGeometry(14,20),new THREE.MeshStandardMaterial({color:col,roughness:.9}));wingFloor.rotation.x=-Math.PI/2;wingFloor.position.set(x,.015,z);scene.add(wingFloor);
  box(x+side*7,2.5,z,1,5,20,mats.wall);box(x,2.5,z-10,14,5,1,mats.wall);box(x,2.5,z+10,14,5,1,mats.wall);box(x-side*7,2.5,z-6.5,1,5,7,mats.wall);box(x-side*7,2.5,z+6.5,1,5,7,mats.wall);box(x-side*7,4.7,z,14,.5,1,mats.wall);
  box(x-side*5.3,4.2,z-6,2,.5,.2,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.3}));
  // Each hidden wing gets a different generated floorplan: a cross-partition with a randomized doorway and scattered landmarks.
  const doorSide=rand()<.5?-1:1,partitionZ=z+(rand()-.5)*7,doorX=x+doorSide*2.1;
- box(x,2.25,partitionZ,rand()*2+3,4.5,.55,mats.wall);
- // Cut a navigable opening by overlaying the partition as two separated sections instead of a sealed wall.
- const partA=box(x-4.4,2.25,partitionZ,4.2,4.5,.55,mats.wall),partB=box(x+4.4,2.25,partitionZ,4.2,4.5,.55,mats.wall);
- // Remove the first short cross-wall segment; the two side sections form a maze-like route.
- scene.remove(partA);scene.remove(partB);colliders=colliders.filter(c=>!(Math.abs((c.minZ+c.maxZ)/2-partitionZ)<.01&&Math.abs((c.minX+c.maxX)/2-x)<5));
+ // Two short partition sections leave a wide central doorway, creating a different route without sealing the room.
+ box(x-4.5,2.25,partitionZ,5,4.5,.55,mats.wall);box(x+4.5,2.25,partitionZ,5,4.5,.55,mats.wall);
  const clutterCount=4+Math.floor(rand()*5);for(let k=0;k<clutterCount;k++){const px=x+(rand()-.5)*9,pz=z+(rand()-.5)*14;const h=.7+rand()*1.1;box(px,h/2,pz,.7+rand()*1.2,h,.7+rand()*1.2,new THREE.MeshStandardMaterial({color:col,roughness:.85}));}
  // Strong visual identity for each discovered world.
  const worldIndex=themes.indexOf(theme);
@@ -189,12 +186,12 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  if(nz>-40&&nz<40&&!blocked(player.x,nz))player.z=nz;
  camera.position.set(player.x,1.7,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
  // The shadow follows at a distance and becomes more persistent as artefacts are collected.
- const dx=player.x-monster.position.x,dz=player.z-monster.position.z,dist=Math.hypot(dx,dz);const alerted=(lightTime-noisePoint.time<13)||dist<23||collected>=5;monster.userData.state=alerted?"investigate":"patrol";if(alerted&&dist>2.3){const tx=(lightTime-noisePoint.time<13&&noisePoint.time>0)?noisePoint.x:player.x,tz=(lightTime-noisePoint.time<13&&noisePoint.time>0)?noisePoint.z:player.z,ax=tx-monster.position.x,az=tz-monster.position.z,ad=Math.hypot(ax,az)||1;const pace=(alerted?1.25+collected*.13+powered*.16:.8)*dt;monster.position.x+=ax/ad*pace;monster.position.z+=az/ad*pace;}else if(!alerted){monster.position.x+=Math.sin(lightTime*.32)*dt*.7;monster.position.z+=Math.cos(lightTime*.27)*dt*.7;}monster.lookAt(player.x,1.7,player.z);
+ const dx=player.x-monster.position.x,dz=player.z-monster.position.z,dist=Math.hypot(dx,dz);const alerted=(noisePoint.time>0&&lightTime-noisePoint.time<13)||dist<23||collected>=5;monster.userData.state=alerted?"investigate":"patrol";if(alerted&&dist>2.3){const tx=(lightTime-noisePoint.time<13&&noisePoint.time>0)?noisePoint.x:player.x,tz=(lightTime-noisePoint.time<13&&noisePoint.time>0)?noisePoint.z:player.z,ax=tx-monster.position.x,az=tz-monster.position.z,ad=Math.hypot(ax,az)||1;const pace=(alerted?1.25+collected*.13+powered*.16:.8)*dt;monster.position.x+=ax/ad*pace;monster.position.z+=az/ad*pace;}else if(!alerted){monster.position.x+=Math.sin(lightTime*.32)*dt*.7;monster.position.z+=Math.cos(lightTime*.27)*dt*.7;}monster.lookAt(player.x,1.7,player.z);
  if(dist<1.7){active=false;document.exitPointerLock?.();document.querySelector('#panelTitle').textContent='THE MALL FOUND YOU';document.querySelector('#panelText').textContent='The lights flicker. The corridors shift. Your run has ended, but the mall keeps every secret you found.';startBtn.textContent='TRY AGAIN';overlay.style.display='grid';won=false;}
  for(const it of items)if(it.parent){it.rotation.y+=dt*.65;it.position.y=it.userData.baseY+Math.sin(performance.now()*.0015+it.position.x)*.045;const pickupDistance=Math.hypot(it.position.x-player.x,it.position.z-player.z);if(pickupDistance<1.35){it.userData.got=true;scene.remove(it);collected++;document.querySelector("#count").textContent=collected+" / 12";toast("Artefact collected: "+collected+" / 12");}}
  for(const it of cursedItems)if(it.parent){it.rotation.y-=dt*.35;it.position.y=it.userData.baseY+Math.sin(performance.now()*.001+it.position.z)*.06;if(Math.hypot(it.position.x-player.x,it.position.z-player.z)<1.35){it.userData.got=true;scene.remove(it);document.querySelector("#cursed").textContent=String(savedCurses+cursedItems.filter(a=>a.userData.got).length);noisePoint={x:player.x,z:player.z,time:lightTime};toast("A cursed relic recovered. The mall has noticed.");}}
  // Local, privacy-conscious adaptation: remember explored wing counts on this device only.
- if(lightTime-lastZoneTick>8){lastZoneTick=lightTime;const zone=player.x< -24?0:player.x>24?3:player.z< -14?1:player.z>14?4:2;zoneVisits[zone]=(zoneVisits[zone]||0)+1;localStorage.setItem("mallZoneVisits",JSON.stringify(zoneVisits));}
+ if(lightTime-lastZoneTick>8){lastZoneTick=lightTime;const zone=(player.x<0?0:3)+(player.z< -14?0:player.z>14?2:1);zoneVisits[zone]=(zoneVisits[zone]||0)+1;localStorage.setItem("mallZoneVisits",JSON.stringify(zoneVisits));}
  for(const g of shadows){const t=lightTime+g.userData.phase;if(g.userData.kind==="patrol"){g.position.x=g.userData.originX+Math.sin(t*.32)*5;g.position.z=g.userData.originZ+Math.cos(t*.32)*5;}else{const target=zoneVisits.indexOf(Math.max(...zoneVisits));const tx=target<3?-32:32,tz=-27+(target%3)*27,ddx=tx-g.position.x,ddz=tz-g.position.z,dd=Math.hypot(ddx,ddz)||1;g.position.x+=ddx/dd*dt*.9;g.position.z+=ddz/dd*dt*.9;}g.lookAt(player.x,1.5,player.z);if(Math.hypot(g.position.x-player.x,g.position.z-player.z)<1.5){toast("A presence found your trail. Keep moving.");g.userData.phase+=1.4;}}
  }
  renderer.render(scene,camera);}
