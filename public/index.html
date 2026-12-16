@@ -78,13 +78,19 @@ function interact(){if(!active)return;let nearest=null,dist=3;for(const it of it
  const d=Math.hypot(player.x-exitObj.position.x,player.z-exitObj.position.z);if(d<5){if(collected>=5){won=true;active=false;document.exitPointerLock?.();document.querySelector('#panelTitle').textContent='EXTRACTION SUCCESSFUL';document.querySelector('#panelText').textContent='You escaped with all five artefacts. The doors have already vanished. Another mall will appear tomorrow night.';startBtn.textContent='PLAY ANOTHER RUN';overlay.style.display='grid';}else toast('The lift needs 5 artefacts. You have '+collected+'.');}else toast('Nothing nearby to interact with.');}
 addEventListener('keydown',e=>{if(e.code==='KeyE')interact();});
 let keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('blur',()=>{keys={};});
 renderer.domElement.addEventListener('click',()=>{if(active)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0022;player.pitch=Math.max(-.6,Math.min(.6,player.pitch-e.movementY*.0018));}});
 startBtn.addEventListener('click',()=>{if(won){resetRun();won=false;}active=true;overlay.style.display='none';renderer.domElement.requestPointerLock?.();});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(active){
- const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);const speed=(keys.ShiftLeft||keys.ShiftRight?10:6)*dt;const len=Math.hypot(f,s)||1;
- const nx=player.x+((Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)/len)*speed;
- const nz=player.z+((-Math.cos(player.yaw)*f+Math.sin(player.yaw)*s)/len)*speed;
+ // Camera-relative movement: W/up = forward, S/down = backward,
+ // A/left = strafe left, D/right = strafe right.
+ const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ const speed=(keys.ShiftLeft||keys.ShiftRight?10:6)*dt;
+ const length=Math.hypot(forward,strafe)||1;
+ const nx=player.x+((-Math.sin(player.yaw)*forward+Math.cos(player.yaw)*strafe)/length)*speed;
+ const nz=player.z+((-Math.cos(player.yaw)*forward-Math.sin(player.yaw)*strafe)/length)*speed;
  // Keep movement within the mall and away from solid outer walls.
  if(Math.abs(nx)<40)player.x=nx;if(nz>-39&&nz<39)player.z=nz;
  camera.position.set(player.x,1.7,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
