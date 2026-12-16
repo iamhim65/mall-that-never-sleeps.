@@ -68,11 +68,11 @@ const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camer
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xb8d4e8,0x18202a,1.25));
 const ceilingLight=new THREE.PointLight(0x8ab8c8,42,60);ceilingLight.position.set(0,9,0);scene.add(ceilingLight);
-const player={x:0,z:12,yaw:0,pitch:0};let collected=0,active=false,won=false,run=1,monster,exitObj,items=[],relays=[],powered=0,clock=new THREE.Clock(),snow=null,snowVel=[];
+const player={x:0,z:12,yaw:0,pitch:0};let collected=0,active=false,won=false,run=1,monster,exitObj,items=[],relays=[],powered=0,clock=new THREE.Clock(),snow=null,snowVel=[],colliders=[];
 const mats={floor:new THREE.MeshStandardMaterial({color:0x29353b,roughness:.34,metalness:.32}),wall:new THREE.MeshStandardMaterial({color:0x202d35,roughness:.75}),glass:new THREE.MeshStandardMaterial({color:0x31515a,metalness:.5,roughness:.2}),gold:new THREE.MeshStandardMaterial({color:0xd6bd79,emissive:0x59421a,emissiveIntensity:.7,metalness:.65,roughness:.25})};
-function box(x,y,z,sx,sy,sz,mat,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
+function box(x,y,z,sx,sy,sz,mat,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);if(sy>1.1&&y<8)colliders.push({minX:x-sx/2,maxX:x+sx/2,minZ:z-sz/2,maxZ:z+sz/2});return m}
 function makeMall(){
- while(scene.children.length>2)scene.remove(scene.children[2]);items=[];relays=[];collected=0;powered=0;document.querySelector('#count').textContent='0 / 12';
+ while(scene.children.length>2)scene.remove(scene.children[2]);items=[];relays=[];colliders=[];collected=0;powered=0;document.querySelector('#count').textContent='0 / 12';
  const floor= new THREE.Mesh(new THREE.PlaneGeometry(90,90),mats.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  // Outer shell and a long central concourse
  box(0,5,-42,88,10,2,mats.wall);box(0,5,42,88,10,2,mats.wall);box(-44,5,0,2,10,84,mats.wall);box(44,5,0,2,10,84,mats.wall);
@@ -91,7 +91,7 @@ function makeMall(){
  const shuffled=themes.slice().sort(()=>Math.random()-.5),zoneColors=[0x526c80,0x547b86,0x287b91,0x79604c,0x665b79,0x3d7554];
  for(let si=0;si<2;si++)for(let zi=0;zi<3;zi++){const side=si===0?-1:1,z=-27+zi*27,x=side*32,theme=shuffled[si*3+zi],col=zoneColors[themes.indexOf(theme)];
  const wingFloor=new THREE.Mesh(new THREE.PlaneGeometry(12,16),new THREE.MeshStandardMaterial({color:col,roughness:.9}));wingFloor.rotation.x=-Math.PI/2;wingFloor.position.set(x,.015,z);scene.add(wingFloor);
- box(x+side*6,2.5,z,1,5,16,mats.wall);box(x,2.5,z-8,12,5,1,mats.wall);box(x,2.5,z+8,12,5,1,mats.wall);box(x-side*6,4.7,z,12,.5,1,mats.wall);
+ box(x+side*6,2.5,z,1,5,16,mats.wall);box(x,2.5,z-8,12,5,1,mats.wall);box(x,2.5,z+8,12,5,1,mats.wall);box(x-side*6,2.5,z-5.25,1,5,5.5,mats.wall);box(x-side*6,2.5,z+5.25,1,5,5.5,mats.wall);box(x-side*6,4.7,z,12,.5,1,mats.wall);
  box(x-side*5.3,4.2,z-6,2,.5,.2,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.3}));
  for(let k=0;k<4;k++)box(x+(Math.random()-.5)*7,.7+Math.random(),z+(Math.random()-.5)*10,1+Math.random()*1.6,1+Math.random()*1.5,1,new THREE.MeshStandardMaterial({color:col,roughness:.85}));
  const glow=new THREE.PointLight(col,12,15);glow.position.set(x,3,z);scene.add(glow);
@@ -160,7 +160,11 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  const nx=player.x+(forwardX*forward+rightX*strafe)/length*speed;
  const nz=player.z+(forwardZ*forward+rightZ*strafe)/length*speed;
  // Keep movement within the mall and away from solid outer walls.
- if(Math.abs(nx)<40)player.x=nx;if(nz>-39&&nz<39)player.z=nz;
+ // Resolve movement against solid mall geometry using the player's collision radius.
+ const radius=.42;
+ const blocked=(x,z)=>colliders.some(b=>x+radius>b.minX&&x-radius<b.maxX&&z+radius>b.minZ&&z-radius<b.maxZ);
+ if(Math.abs(nx)<41&&!blocked(nx,player.z))player.x=nx;
+ if(nz>-40&&nz<40&&!blocked(player.x,nz))player.z=nz;
  camera.position.set(player.x,1.7,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
  // The shadow follows at a distance and becomes more persistent as artefacts are collected.
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z,dist=Math.hypot(dx,dz);if(dist>2.3){const pace=(1.05+collected*.12+powered*.18)*dt;monster.position.x+=dx/dist*pace;monster.position.z+=dz/dist*pace;}monster.lookAt(player.x,1.7,player.z);
