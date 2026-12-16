@@ -1,0 +1,8 @@
+{
+  "name": "the-mall-that-never-sleeps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A procedural horror-survival exploration game",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.21.2" }
+}
