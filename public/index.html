@@ -19,6 +19,21 @@
 button{border:0;border-radius:10px;padding:13px 24px;background:#c3ded8;color:#081014;font-weight:800;cursor:pointer;margin-top:12px}
 #toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:12px 18px;background:#07131ddd;border:1px solid #b7e4df66;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}
 #cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#e4f5ef;box-shadow:0 0 8px #fff;pointer-events:none}
+#center{z-index:5;padding:22px;background:linear-gradient(90deg,#03080de8 0%,#07131bbd 48%,#03080d99 100%);backdrop-filter:blur(2px)}
+.panel{position:relative;overflow:hidden;text-align:left;width:min(760px,calc(100% - 24px));padding:clamp(25px,5vw,52px);border:1px solid #b4d3ce55;border-radius:5px;background:linear-gradient(125deg,#08131bf2 0%,#0b1a20eF 65%,#10272be8 100%);box-shadow:0 28px 100px #000b}
+.panel:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#d2c18c,#6daaa5,transparent)}
+.eyebrow{font-size:10px;letter-spacing:5px;color:#a8c9c4;font-weight:800}
+.panel h2{font:700 clamp(31px,6vw,58px)/1.08 Cinzel,serif;letter-spacing:-1px;max-width:650px;margin:17px 0 14px;text-shadow:0 4px 25px #000}
+.panel h2 span{color:#b8d8ce}
+.panel p{max-width:600px;color:#bac8c9;line-height:1.75;font-size:14px}
+.panel .subline{font-size:11px;letter-spacing:2px;color:#d1c49b;text-transform:uppercase;margin-top:24px}
+.menu-bottom{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:24px}
+button{border:1px solid #d4e5dc;background:linear-gradient(135deg,#d5e7df,#a6c7bf);border-radius:3px;padding:15px 25px;color:#091217;font-weight:900;letter-spacing:1.5px;cursor:pointer;margin:0;box-shadow:0 8px 28px #0008;transition:transform .2s,filter .2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;color:#d2dcda;font-size:10px;letter-spacing:.8px}
+.keycap{border:1px solid #a4c1bd55;background:#0a171dcc;border-radius:3px;padding:7px 9px}
+#start{min-width:205px}
+@media(max-width:600px){.panel{padding:28px 22px}.menu-bottom{align-items:flex-start;flex-direction:column}.panel h2{font-size:34px}.controls{gap:5px}}
 @media(max-width:600px){#title{left:14px;top:12px}#hud{right:12px;top:12px;gap:5px}.pill{padding:8px;font-size:10px}#objective{left:12px;bottom:12px}}
 </style>
 </head>
@@ -28,7 +43,7 @@ button{border:0;border-radius:10px;padding:13px 24px;background:#c3ded8;color:#0
 <div id="hud"><div class="pill">RUN <b id="run">01</b></div><div class="pill">ARTEFACTS <b id="count">0 / 5</b></div></div>
 <div id="objective"><b>YOUR OBJECTIVE</b><br>Find 5 lost artefacts, then reach the extraction lift.<div id="hint">WASD / arrows to move · Mouse to look · E to interact · Shift to sprint</div></div>
 <div id="cross"></div><div id="toast"></div>
-<div id="center"><div class="panel"><h2 id="panelTitle">THE MALL IS OPEN</h2><p id="panelText">At midnight, a shopping mall appears where no building stood before. Its corridors rearrange when nobody is watching. Find the artefacts and make it to the lift. Something is wandering the concourse.</p><p><b>WASD / ARROWS</b> move · <b>MOUSE</b> look · <b>E</b> interact · <b>SHIFT</b> sprint</p><button id="start">ENTER THE MALL</button></div></div>
+<div id="center"><div class="panel"><div class="eyebrow">AN AFTER-HOURS EXPEDITION · SOLO RUN</div><h2 id="panelTitle">THE MALL<br><span>THAT NEVER SLEEPS</span></h2><p id="panelText">At midnight, a shopping mall appears where no building stood before. Its corridors rearrange when nobody is watching. Search the silent concourse, recover five lost artefacts and reach the extraction lift before the darkness finds you.</p><div class="subline">THE DOORS ARE OPEN. THEY MAY NOT STAY THAT WAY.</div><div class="menu-bottom"><button id="start">ENTER THE MALL&nbsp; →</button><div class="controls"><span class="keycap">W A S D</span><span class="keycap">↑ ↓ ← →</span><span class="keycap">MOUSE LOOK</span><span class="keycap">E INTERACT</span><span class="keycap">SHIFT SPRINT</span></div></div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#center'),startBtn=document.querySelector('#start');
@@ -76,21 +91,33 @@ function resetRun(){run++;player.x=0;player.z=12;player.yaw=0;player.pitch=0;mon
 function interact(){if(!active)return;let nearest=null,dist=3;for(const it of items){if(it.userData.got)continue;const d=it.position.distanceTo(new THREE.Vector3(player.x,1.4,player.z));if(d<dist){nearest=it;dist=d;}}
  if(nearest){nearest.userData.got=true;scene.remove(nearest);collected++;document.querySelector('#count').textContent=collected+' / 5';toast('Artefact secured. The mall noticed.');return;}
  const d=Math.hypot(player.x-exitObj.position.x,player.z-exitObj.position.z);if(d<5){if(collected>=5){won=true;active=false;document.exitPointerLock?.();document.querySelector('#panelTitle').textContent='EXTRACTION SUCCESSFUL';document.querySelector('#panelText').textContent='You escaped with all five artefacts. The doors have already vanished. Another mall will appear tomorrow night.';startBtn.textContent='PLAY ANOTHER RUN';overlay.style.display='grid';}else toast('The lift needs 5 artefacts. You have '+collected+'.');}else toast('Nothing nearby to interact with.');}
-addEventListener('keydown',e=>{if(e.code==='KeyE')interact();});
-let keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();});addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{keys={};});
+// Keyboard input is captured by physical key code so WASD and arrows behave identically.
+const keys=new Set();
+const movementCodes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
+addEventListener('keydown',e=>{
+ if(movementCodes.has(e.code)){e.preventDefault();keys.add(e.code);}
+ if(e.code==='KeyE'&&!e.repeat){e.preventDefault();interact();}
+});
+addEventListener('keyup',e=>keys.delete(e.code));
+function clearKeys(){keys.clear();}
+addEventListener('blur',clearKeys);
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement)clearKeys();});
 renderer.domElement.addEventListener('click',()=>{if(active)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0022;player.pitch=Math.max(-.6,Math.min(.6,player.pitch-e.movementY*.0018));}});
 startBtn.addEventListener('click',()=>{if(won){resetRun();won=false;}active=true;overlay.style.display='none';renderer.domElement.requestPointerLock?.();});
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(active){
  // Camera-relative movement: W/up = forward, S/down = backward,
  // A/left = strafe left, D/right = strafe right.
- const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
- const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
- const speed=(keys.ShiftLeft||keys.ShiftRight?10:6)*dt;
+ const forward=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
+ const strafe=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0);
+ const sprint=keys.has('ShiftLeft')||keys.has('ShiftRight');
+ const speed=(sprint?10:6)*dt;
  const length=Math.hypot(forward,strafe)||1;
- const nx=player.x+((-Math.sin(player.yaw)*forward+Math.cos(player.yaw)*strafe)/length)*speed;
- const nz=player.z+((-Math.cos(player.yaw)*forward-Math.sin(player.yaw)*strafe)/length)*speed;
+ // Camera yaw 0 faces down -Z; positive strafe moves to the camera's right.
+ const forwardX=-Math.sin(player.yaw),forwardZ=-Math.cos(player.yaw);
+ const rightX=Math.cos(player.yaw),rightZ=-Math.sin(player.yaw);
+ const nx=player.x+(forwardX*forward+rightX*strafe)/length*speed;
+ const nz=player.z+(forwardZ*forward+rightZ*strafe)/length*speed;
  // Keep movement within the mall and away from solid outer walls.
  if(Math.abs(nx)<40)player.x=nx;if(nz>-39&&nz<39)player.z=nz;
  camera.position.set(player.x,1.7,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
