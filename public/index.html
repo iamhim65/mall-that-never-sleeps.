@@ -80,8 +80,11 @@ function makeMall(){
  // decorative benches and planters
  for(let i=0;i<12;i++){const z=-30+i*5;box(Math.sin(i*2)*7,.45,z,3,.8,1.1,new THREE.MeshStandardMaterial({color:0x465258}));}
  // artefacts
- for(let i=0;i<5;i++){const a=new THREE.Group();const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),mats.gold);core.castShadow=true;a.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.045,8,24),new THREE.MeshStandardMaterial({color:0x8bd5cf,emissive:0x2a7771,emissiveIntensity:1.2}));ring.rotation.x=Math.PI/2;a.add(ring);a.position.set((Math.random()-.5)*68,1.4,(Math.random()-.5)*70);scene.add(a);items.push(a);}
- // Three power relays must be restored to unlock extraction.\n const relaySpots=[[-30, -20],[30, 8],[0, -31]];\n relaySpots.forEach(([x,z],i)=>{const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,1.8),new THREE.MeshStandardMaterial({color:0x263d42,metalness:.55,roughness:.35}));base.position.y=1.3;g.add(base);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.55),new THREE.MeshStandardMaterial({color:0x8c3131,emissive:0x4c0909,emissiveIntensity:1.3}));orb.position.y=2.9;g.add(orb);g.position.set(x,0,z);g.userData.powered=false;scene.add(g);relays.push(g);});\n // extraction lift at far end
+ for(let i=0;i<12;i++){const a=new THREE.Group();const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),mats.gold);core.castShadow=true;a.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.045,8,24),new THREE.MeshStandardMaterial({color:0x8bd5cf,emissive:0x2a7771,emissiveIntensity:1.2}));ring.rotation.x=Math.PI/2;a.add(ring);a.position.set((Math.random()-.5)*68,1.4,(Math.random()-.5)*70);scene.add(a);items.push(a);}
+ // Three power relays must be restored to unlock extraction.
+ const relaySpots=[[-30, -20],[30, 8],[0, -31]];
+ relaySpots.forEach(([x,z],i)=>{const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,1.8),new THREE.MeshStandardMaterial({color:0x263d42,metalness:.55,roughness:.35}));base.position.y=1.3;g.add(base);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.55),new THREE.MeshStandardMaterial({color:0x8c3131,emissive:0x4c0909,emissiveIntensity:1.3}));orb.position.y=2.9;g.add(orb);g.position.set(x,0,z);g.userData.powered=false;scene.add(g);relays.push(g);});
+ // extraction lift at far end
  exitObj=new THREE.Group();const frame=new THREE.Mesh(new THREE.BoxGeometry(5,6,.6),new THREE.MeshStandardMaterial({color:0x53666a,metalness:.6,roughness:.3}));frame.position.y=3;exitObj.add(frame);const door=new THREE.Mesh(new THREE.PlaneGeometry(3.7,4.8),new THREE.MeshBasicMaterial({color:0x5eb5a8,transparent:true,opacity:.28}));door.position.set(0,3,.34);exitObj.add(door);exitObj.position.set(0,0,-37);scene.add(exitObj);
  // wandering shadow creature: abstract, non-graphic silhouette
  monster=new THREE.Group();const body=new THREE.Mesh(new THREE.SphereGeometry(1.05,16,12),new THREE.MeshStandardMaterial({color:0x080d13,roughness:1,emissive:0x070b10}));body.scale.set(.8,1.6,.65);body.position.y=1.8;monster.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),new THREE.MeshStandardMaterial({color:0x0a1016}));head.position.y=3.2;monster.add(head);
@@ -91,9 +94,16 @@ function makeMall(){
 makeMall();
 function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,2200)}
 function resetRun(){run++;player.x=0;player.z=12;player.yaw=0;player.pitch=0;monster.position.set(23,0,-15);makeMall();document.querySelector('#run').textContent=String(run).padStart(2,'0');toast('The mall has rearranged itself. A new run begins.');}
-function interact(){if(!active)return;let nearest=null,dist=3;for(const it of items){if(it.userData.got)continue;const d=it.position.distanceTo(new THREE.Vector3(player.x,1.4,player.z));if(d<dist){nearest=it;dist=d;}}
- if(nearest){nearest.userData.got=true;scene.remove(nearest);collected++;document.querySelector('#count').textContent=collected+' / 5';toast('Artefact secured. The mall noticed.');return;}
- const d=Math.hypot(player.x-exitObj.position.x,player.z-exitObj.position.z);if(d<5){if(collected>=5){won=true;active=false;document.exitPointerLock?.();document.querySelector('#panelTitle').textContent='EXTRACTION SUCCESSFUL';document.querySelector('#panelText').textContent='You escaped with all five artefacts. The doors have already vanished. Another mall will appear tomorrow night.';startBtn.textContent='PLAY ANOTHER RUN';overlay.style.display='grid';}else toast('Lift locked: '+collected+'/12 artefacts and '+powered+'/3 power relays restored.');}else toast('Nothing nearby to interact with.');}
+function interact(){if(!active)return;
+ let nearest=null,dist=3;
+ for(const it of items){if(it.userData.got)continue;const d=it.position.distanceTo(new THREE.Vector3(player.x,1.4,player.z));if(d<dist){nearest=it;dist=d;}}
+ if(nearest){nearest.userData.got=true;scene.remove(nearest);collected++;document.querySelector('#count').textContent=collected+' / 12';toast('Artefact secured. The mall noticed.');return;}
+ let relay=null,relayDist=3.5;
+ for(const r of relays){if(r.userData.powered)continue;const d=Math.hypot(player.x-r.position.x,player.z-r.position.z);if(d<relayDist){relay=r;relayDist=d;}}
+ if(relay){relay.userData.powered=true;powered++;relay.children[1].material.color.setHex(0x74d6b5);relay.children[1].material.emissive.setHex(0x1c8061);toast('Power relay restored: '+powered+' / 3');return;}
+ const d=Math.hypot(player.x-exitObj.position.x,player.z-exitObj.position.z);
+ if(d<5){if(collected>=12&&powered>=3){won=true;active=false;document.exitPointerLock?.();document.querySelector('#panelTitle').textContent='EXTRACTION SUCCESSFUL';document.querySelector('#panelText').textContent='You escaped the Christmas mall with all 12 artefacts and restored power to the lift. The snow keeps falling. Somewhere, another mall is appearing.';startBtn.textContent='PLAY ANOTHER RUN';overlay.style.display='grid';}else toast('Lift locked: '+collected+'/12 artefacts and '+powered+'/3 power relays restored.');}
+ else toast('Search nearby for an artefact or a power relay.');}
 // Keyboard input is captured by physical key code so WASD and arrows behave identically.
 const keys=new Set();
 const movementCodes=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
