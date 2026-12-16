@@ -73,10 +73,10 @@ const mats={floor:new THREE.MeshStandardMaterial({color:0x29353b,roughness:.34,m
 function box(x,y,z,sx,sy,sz,mat,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);if(sy>1.1&&y<8)colliders.push({minX:x-sx/2,maxX:x+sx/2,minZ:z-sz/2,maxZ:z+sz/2});return m}
 function makeMall(){
  while(scene.children.length>2)scene.remove(scene.children[2]);items=[];relays=[];cursedItems=[];shadows=[];colliders=[];flickerLights=[];collected=0;powered=0;document.querySelector("#count").textContent="0 / 12";document.querySelector("#cursed").textContent=savedCurses;
- const floor= new THREE.Mesh(new THREE.PlaneGeometry(90,90),mats.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+ const floor= new THREE.Mesh(new THREE.PlaneGeometry(136,136),mats.floor);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  // Outer shell and a long central concourse
- box(0,5,-42,88,10,2,mats.wall);box(0,5,42,88,10,2,mats.wall);box(-44,5,0,2,10,84,mats.wall);box(44,5,0,2,10,84,mats.wall);
- box(0,10,0,88,.8,88,new THREE.MeshStandardMaterial({color:0x111b22,roughness:.9}),false);
+ box(0,5,-66,136,10,2,mats.wall);box(0,5,66,136,10,2,mats.wall);box(-68,5,0,2,10,132,mats.wall);box(68,5,0,2,10,132,mats.wall);
+ box(0,10,0,136,.8,136,new THREE.MeshStandardMaterial({color:0x111b22,roughness:.9}),false);
  // Randomized shop fronts, columns, light pools and hidden-zone gateways
  for(let i=0;i<18;i++){
   const z=-35+i*4,side=i%2?1:-1,x=side*(17+rand()*7);
@@ -89,15 +89,15 @@ function makeMall(){
  // Six explorable secret wings. Their themes are shuffled on every run.
  const themes=['ABANDONED SCHOOL','NIGHT HOSPITAL','SUNKEN AQUARIUM','OLD HOTEL','UNDERGROUND CITY','INDOOR FOREST'];
  const shuffled=themes.slice().sort(()=>rand()-.5),zoneColors=[0x526c80,0x547b86,0x287b91,0x79604c,0x665b79,0x3d7554];
- for(let si=0;si<2;si++)for(let zi=0;zi<3;zi++){const side=si===0?-1:1,z=-27+zi*27,x=side*32,theme=shuffled[si*3+zi],col=zoneColors[themes.indexOf(theme)];
- const wingFloor=new THREE.Mesh(new THREE.PlaneGeometry(14,20),new THREE.MeshStandardMaterial({color:col,roughness:.9}));wingFloor.rotation.x=-Math.PI/2;wingFloor.position.set(x,.015,z);scene.add(wingFloor);
- box(x+side*7,2.5,z,1,5,20,mats.wall);box(x,2.5,z-10,14,5,1,mats.wall);box(x,2.5,z+10,14,5,1,mats.wall);box(x-side*7,2.5,z-6.5,1,5,7,mats.wall);box(x-side*7,2.5,z+6.5,1,5,7,mats.wall);box(x-side*7,4.7,z,14,.5,1,mats.wall);
+ for(let si=0;si<2;si++)for(let zi=0;zi<3;zi++){const side=si===0?-1:1,z=-34+zi*34,x=side*46,theme=shuffled[si*3+zi],col=zoneColors[themes.indexOf(theme)];
+ const wingFloor=new THREE.Mesh(new THREE.PlaneGeometry(20,26),new THREE.MeshStandardMaterial({color:col,roughness:.9}));wingFloor.rotation.x=-Math.PI/2;wingFloor.position.set(x,.015,z);scene.add(wingFloor);
+ box(x+side*10,2.5,z,1,5,26,mats.wall);box(x,2.5,z-13,20,5,1,mats.wall);box(x,2.5,z+13,20,5,1,mats.wall);box(x-side*10,2.5,z-9,1,5,8,mats.wall);box(x-side*10,2.5,z+9,1,5,8,mats.wall);box(x-side*10,4.7,z,20,.5,1,mats.wall);
  box(x-side*5.3,4.2,z-6,2,.5,.2,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.3}));
  // Each hidden wing gets a different generated floorplan: a cross-partition with a randomized doorway and scattered landmarks.
  const doorSide=rand()<.5?-1:1,partitionZ=z+(rand()-.5)*7,doorX=x+doorSide*2.1;
  // Two short partition sections leave a wide central doorway, creating a different route without sealing the room.
- box(x-4.5,2.25,partitionZ,5,4.5,.55,mats.wall);box(x+4.5,2.25,partitionZ,5,4.5,.55,mats.wall);
- const clutterCount=4+Math.floor(rand()*5);for(let k=0;k<clutterCount;k++){const px=x+(rand()-.5)*9,pz=z+(rand()-.5)*14;const h=.7+rand()*1.1;box(px,h/2,pz,.7+rand()*1.2,h,.7+rand()*1.2,new THREE.MeshStandardMaterial({color:col,roughness:.85}));}
+ box(x-7,2.25,partitionZ,6,4.5,.55,mats.wall);box(x+7,2.25,partitionZ,6,4.5,.55,mats.wall);
+ const clutterCount=7+Math.floor(rand()*6);for(let k=0;k<clutterCount;k++){const px=x+(rand()-.5)*9,pz=z+(rand()-.5)*14;const h=.7+rand()*1.1;box(px,h/2,pz,.7+rand()*1.2,h,.7+rand()*1.2,new THREE.MeshStandardMaterial({color:col,roughness:.85}));}
  // Strong visual identity for each discovered world.
  const worldIndex=themes.indexOf(theme);
  if(worldIndex===0){for(let k=0;k<3;k++){box(x-3+k*3,.65,z-5,1.8,.35,.9,new THREE.MeshStandardMaterial({color:0x755f4d}));box(x-3+k*3,1.15,z-5,.12,.7,.12,mats.wall);}}
@@ -114,12 +114,12 @@ function makeMall(){
  for(let i=0;i<12;i++){const z=-30+i*5;box(Math.sin(i*2)*7,.45,z,3,.8,1.1,new THREE.MeshStandardMaterial({color:0x465258}));}
  // 3D snowfall drifting through the mall atrium and open roof sections.
  const snowGeo=new THREE.BufferGeometry(),snowCount=1000,snowPositions=new Float32Array(snowCount*3);snowVel=[];
- for(let i=0;i<snowCount;i++){snowPositions[i*3]=(Math.random()-.5)*82;snowPositions[i*3+1]=Math.random()*10;snowPositions[i*3+2]=(Math.random()-.5)*78;snowVel.push(.65+Math.random()*1.8);}
+ for(let i=0;i<snowCount;i++){snowPositions[i*3]=(Math.random()-.5)*128;snowPositions[i*3+1]=Math.random()*10;snowPositions[i*3+2]=(Math.random()-.5)*128;snowVel.push(.65+Math.random()*1.8);}
  snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPositions,3));snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xeaf7ff,size:.11,transparent:true,opacity:.88,depthWrite:false}));scene.add(snow);
  // artefacts
  for(let i=0;i<12;i++){const a=new THREE.Group();const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.23,1),new THREE.MeshStandardMaterial({color:0x9b8350,emissive:0x211a0b,emissiveIntensity:.18,metalness:.7,roughness:.38}));core.castShadow=true;a.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.025,6,18),new THREE.MeshStandardMaterial({color:0x587d77,emissive:0x142b27,emissiveIntensity:.22,metalness:.55,roughness:.45}));ring.rotation.x=Math.PI/2;a.add(ring);a.position.set((rand()-.5)*25,0.55,-34+rand()*68);a.userData.baseY=.55;scene.add(a);items.push(a);}
  // Optional cursed relics are dim and tucked into shuffled wings; they are not required for extraction.
- for(let i=0;i<5;i++){const a=new THREE.Group();const shard=new THREE.Mesh(new THREE.TetrahedronGeometry(.3,0),new THREE.MeshStandardMaterial({color:0x463b69,emissive:0x120b28,emissiveIntensity:.28,roughness:.6}));a.add(shard);const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.018,5,16),new THREE.MeshStandardMaterial({color:0x62547b,emissive:0x171027,emissiveIntensity:.25}));ring.rotation.x=Math.PI/2;a.add(ring);const wing=i%6,side=wing<3?-1:1,zi=wing%3;a.position.set(side*32+(rand()-.5)*8,.65,-27+zi*27+(rand()-.5)*12);a.userData.baseY=.65;scene.add(a);cursedItems.push(a);}
+ for(let i=0;i<5;i++){const a=new THREE.Group();const shard=new THREE.Mesh(new THREE.TetrahedronGeometry(.3,0),new THREE.MeshStandardMaterial({color:0x463b69,emissive:0x120b28,emissiveIntensity:.28,roughness:.6}));a.add(shard);const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.018,5,16),new THREE.MeshStandardMaterial({color:0x62547b,emissive:0x171027,emissiveIntensity:.25}));ring.rotation.x=Math.PI/2;a.add(ring);const wing=i%6,side=wing<3?-1:1,zi=wing%3;a.position.set(side*46+(rand()-.5)*12,.65,-34+zi*34+(rand()-.5)*18);a.userData.baseY=.65;scene.add(a);cursedItems.push(a);}
  // Three power relays must be restored to unlock extraction.
  const relaySpots=[[-30, -20],[30, 8],[0, -31]];
  relaySpots.forEach(([x,z],i)=>{const g=new THREE.Group();const base=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.6,1.8),new THREE.MeshStandardMaterial({color:0x263d42,metalness:.55,roughness:.35}));base.position.y=1.3;g.add(base);const orb=new THREE.Mesh(new THREE.OctahedronGeometry(.55),new THREE.MeshStandardMaterial({color:0x8c3131,emissive:0x4c0909,emissiveIntensity:1.3}));orb.position.y=2.9;g.add(orb);g.position.set(x,0,z);g.userData.powered=false;scene.add(g);relays.push(g);});
@@ -130,7 +130,7 @@ function makeMall(){
  for(const x of [-.2,.2]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),new THREE.MeshBasicMaterial({color:0x9bb8b1}));eye.position.set(x,3.25,-.4);monster.add(eye);}
  monster.position.set(23,0,-15);scene.add(monster);
  // A patrol watcher and a roaming echo add different non-graphic behaviours.
- for(let i=0;i<2;i++){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(i===0 ? .42 : .32,1.2,4,8),new THREE.MeshStandardMaterial({color:i===0?0x111b24:0x172027,roughness:1,emissive:0x070b10}));torso.position.y=1.25;g.add(torso);const orb=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),new THREE.MeshStandardMaterial({color:0x0a1118}));orb.position.y=2.25;g.add(orb);const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:i===0?0x8db5ad:0xb7a2d6}));eye.position.set(0,2.28,-.3);g.add(eye);g.position.set(i===0?-25:5,0,i===0?18:-30);g.userData={kind:i===0?"patrol":"echo",phase:Math.random()*6.28,originX:g.position.x,originZ:g.position.z};scene.add(g);shadows.push(g);}
+ for(let i=0;i<2;i++){const g=new THREE.Group();const torso=new THREE.Mesh(new THREE.CapsuleGeometry(i===0 ? .42 : .32,1.2,4,8),new THREE.MeshStandardMaterial({color:i===0?0x111b24:0x172027,roughness:1,emissive:0x070b10}));torso.position.y=1.25;g.add(torso);const orb=new THREE.Mesh(new THREE.SphereGeometry(.34,10,8),new THREE.MeshStandardMaterial({color:0x0a1118}));orb.position.y=2.25;g.add(orb);const eye=new THREE.Mesh(new THREE.SphereGeometry(.075,8,8),new THREE.MeshBasicMaterial({color:i===0?0x8db5ad:0xb7a2d6}));eye.position.set(0,2.28,-.3);g.add(eye);g.position.set(i===0?-45:5,0,i===0?42:-52);g.userData={kind:i===0?"patrol":"echo",phase:Math.random()*6.28,originX:g.position.x,originZ:g.position.z};scene.add(g);shadows.push(g);}
 }
 makeMall();
 function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,2200)}
@@ -163,8 +163,8 @@ addEventListener('blur',clearKeys);
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement!==renderer.domElement)clearKeys();});
 renderer.domElement.addEventListener('click',()=>{if(active)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0022;player.pitch=Math.max(-.6,Math.min(.6,player.pitch-e.movementY*.0018));}});
-startBtn.addEventListener('click',()=>{if(won){resetRun();won=false;}active=true;overlay.style.display='none';renderer.domElement.requestPointerLock?.();});
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const lightTime=clock.elapsedTime;for(const f of flickerLights){const wave=.82+.18*Math.sin(lightTime*f.speed+f.phase);const glitch=Math.sin(lightTime*13+f.phase)>0.992?.28:1;f.light.intensity=f.base*wave*glitch;}ceilingLight.intensity=64+5*Math.sin(lightTime*.7);if(snow){const p=snow.geometry.attributes.position;for(let i=0;i<p.count;i++){p.array[i*3+1]-=snowVel[i]*dt;if(p.array[i*3+1]<.05){p.array[i*3+1]=9+Math.random()*2;p.array[i*3]=(Math.random()-.5)*82;p.array[i*3+2]=(Math.random()-.5)*78;}}p.needsUpdate=true;}if(active){
+let hasStarted=false;startBtn.addEventListener('click',()=>{if(hasStarted&&!active){resetRun();won=false;}hasStarted=true;active=true;overlay.style.display='none';renderer.domElement.requestPointerLock?.();});
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const lightTime=clock.elapsedTime;for(const f of flickerLights){const wave=.82+.18*Math.sin(lightTime*f.speed+f.phase);const glitch=Math.sin(lightTime*13+f.phase)>0.992?.28:1;f.light.intensity=f.base*wave*glitch;}ceilingLight.intensity=64+5*Math.sin(lightTime*.7);if(snow){const p=snow.geometry.attributes.position;for(let i=0;i<p.count;i++){p.array[i*3+1]-=snowVel[i]*dt;if(p.array[i*3+1]<.05){p.array[i*3+1]=9+Math.random()*2;p.array[i*3]=(Math.random()-.5)*128;p.array[i*3+2]=(Math.random()-.5)*128;}}p.needsUpdate=true;}if(active){
  const nearby=nearestArtefact();document.querySelector('#hint').textContent=nearby?'MOVE CLOSE OR PRESS E TO COLLECT · WASD / ARROWS MOVE':'WASD / ARROWS MOVE · MOUSE LOOK · E INTERACT · SHIFT SPRINT';
  // Camera-relative movement: W/up = forward, S/down = backward,
  // A/left = strafe left, D/right = strafe right.
@@ -182,8 +182,8 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  // Resolve movement against solid mall geometry using the player's collision radius.
  const radius=.42;
  const blocked=(x,z)=>colliders.some(b=>x+radius>b.minX&&x-radius<b.maxX&&z+radius>b.minZ&&z-radius<b.maxZ);
- if(Math.abs(nx)<41&&!blocked(nx,player.z))player.x=nx;
- if(nz>-40&&nz<40&&!blocked(player.x,nz))player.z=nz;
+ if(Math.abs(nx)<65&&!blocked(nx,player.z))player.x=nx;
+ if(nz>-64&&nz<64&&!blocked(player.x,nz))player.z=nz;
  camera.position.set(player.x,1.7,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
  // The shadow follows at a distance and becomes more persistent as artefacts are collected.
  const dx=player.x-monster.position.x,dz=player.z-monster.position.z,dist=Math.hypot(dx,dz);const alerted=(noisePoint.time>0&&lightTime-noisePoint.time<13)||dist<23||collected>=5;monster.userData.state=alerted?"investigate":"patrol";if(alerted&&dist>2.3){const tx=(lightTime-noisePoint.time<13&&noisePoint.time>0)?noisePoint.x:player.x,tz=(lightTime-noisePoint.time<13&&noisePoint.time>0)?noisePoint.z:player.z,ax=tx-monster.position.x,az=tz-monster.position.z,ad=Math.hypot(ax,az)||1;const pace=(alerted?1.25+collected*.13+powered*.16:.8)*dt;monster.position.x+=ax/ad*pace;monster.position.z+=az/ad*pace;}else if(!alerted){monster.position.x+=Math.sin(lightTime*.32)*dt*.7;monster.position.z+=Math.cos(lightTime*.27)*dt*.7;}monster.lookAt(player.x,1.7,player.z);
@@ -192,7 +192,7 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
  for(const it of cursedItems)if(it.parent){it.rotation.y-=dt*.35;it.position.y=it.userData.baseY+Math.sin(performance.now()*.001+it.position.z)*.06;if(Math.hypot(it.position.x-player.x,it.position.z-player.z)<1.35){it.userData.got=true;scene.remove(it);document.querySelector("#cursed").textContent=String(savedCurses+cursedItems.filter(a=>a.userData.got).length);noisePoint={x:player.x,z:player.z,time:lightTime};toast("A cursed relic recovered. The mall has noticed.");}}
  // Local, privacy-conscious adaptation: remember explored wing counts on this device only.
  if(lightTime-lastZoneTick>8){lastZoneTick=lightTime;const zone=(player.x<0?0:3)+(player.z< -14?0:player.z>14?2:1);zoneVisits[zone]=(zoneVisits[zone]||0)+1;localStorage.setItem("mallZoneVisits",JSON.stringify(zoneVisits));}
- for(const g of shadows){const t=lightTime+g.userData.phase;if(g.userData.kind==="patrol"){g.position.x=g.userData.originX+Math.sin(t*.32)*5;g.position.z=g.userData.originZ+Math.cos(t*.32)*5;}else{const target=zoneVisits.indexOf(Math.max(...zoneVisits));const tx=target<3?-32:32,tz=-27+(target%3)*27,ddx=tx-g.position.x,ddz=tz-g.position.z,dd=Math.hypot(ddx,ddz)||1;g.position.x+=ddx/dd*dt*.9;g.position.z+=ddz/dd*dt*.9;}g.lookAt(player.x,1.5,player.z);if(Math.hypot(g.position.x-player.x,g.position.z-player.z)<1.5){toast("A presence found your trail. Keep moving.");g.userData.phase+=1.4;}}
+ for(const g of shadows){const t=lightTime+g.userData.phase;if(g.userData.kind==="patrol"){g.position.x=g.userData.originX+Math.sin(t*.32)*5;g.position.z=g.userData.originZ+Math.cos(t*.32)*5;}else{const target=zoneVisits.indexOf(Math.max(...zoneVisits));const tx=target<3?-46:46,tz=-34+(target%3)*34,ddx=tx-g.position.x,ddz=tz-g.position.z,dd=Math.hypot(ddx,ddz)||1;g.position.x+=ddx/dd*dt*.9;g.position.z+=ddz/dd*dt*.9;}g.lookAt(player.x,1.5,player.z);if(Math.hypot(g.position.x-player.x,g.position.z-player.z)<1.5){toast("A presence found your trail. Keep moving.");g.userData.phase+=1.4;}}
  }
  renderer.render(scene,camera);}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});animate();
