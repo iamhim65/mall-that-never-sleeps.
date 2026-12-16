@@ -20,9 +20,22 @@ button{border:0;border-radius:10px;padding:13px 24px;background:#c3ded8;color:#0
 #toast{position:absolute;top:22%;left:50%;transform:translateX(-50%);padding:12px 18px;background:#07131ddd;border:1px solid #b7e4df66;border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}
 #cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#e4f5ef;box-shadow:0 0 8px #fff;pointer-events:none}
 #center{z-index:5;padding:22px;background:linear-gradient(90deg,#03080de8 0%,#07131bbd 48%,#03080d99 100%);backdrop-filter:blur(2px)}
-body:before,body:after{content:"";position:fixed;inset:-120px 0 0;pointer-events:none;z-index:4;background-image:radial-gradient(2px 2px at 30px 40px,#fff 98%,transparent),radial-gradient(2px 2px at 140px 180px,#d8f5ef 98%,transparent),radial-gradient(1.5px 1.5px at 250px 90px,#fff 98%,transparent),radial-gradient(2px 2px at 360px 260px,#fff 98%,transparent),radial-gradient(1px 1px at 470px 130px,#d8f5ef 98%,transparent);background-size:520px 320px;opacity:.42;animation:snowfall 16s linear infinite}
-body:after{background-size:390px 270px;opacity:.22;animation-duration:24s;animation-direction:reverse}
-@keyframes snowfall{to{transform:translateY(320px)}}
+/* Snow is rendered as 3D particles inside the mall, not over the menu. */
+.train-scene{position:absolute;right:-2%;bottom:-4%;width:min(58%,560px);height:190px;opacity:.82;pointer-events:none;filter:drop-shadow(0 16px 22px #000)}
+.train-track{position:absolute;left:0;right:0;bottom:22px;height:5px;background:linear-gradient(90deg,transparent,#b9c7c5,#6e7f7c,transparent);box-shadow:0 12px 0 #263a3a}
+.train{position:absolute;right:7%;bottom:30px;width:78%;height:92px;border-radius:12px 30px 8px 8px;background:linear-gradient(180deg,#b52c31 0%,#762027 65%,#38171c 100%);border:2px solid #d6b77d;transform:skewX(-8deg)}
+.train:before{content:"";position:absolute;left:-48px;bottom:0;width:64px;height:74px;border-radius:22px 8px 3px 8px;background:linear-gradient(180deg,#e4d8b9,#9d292d 35%,#571c22);border:2px solid #d6b77d}
+.train:after{content:"";position:absolute;left:-22px;top:23px;width:18px;height:18px;border-radius:50%;background:#ffe6a0;box-shadow:0 0 25px 10px #ffbd5b}
+.train-window{position:absolute;top:17px;left:20%;width:22%;height:28px;background:#a8d6dc;border:3px solid #e0c68c;box-shadow:inset 0 0 14px #fff8}
+.train-window.two{left:51%}.train-lights{position:absolute;left:4%;right:4%;bottom:12px;height:5px;background:repeating-linear-gradient(90deg,#f7d995 0 8px,transparent 8px 23px)}
+.snowbank{position:absolute;left:0;right:0;bottom:0;height:40px;background:linear-gradient(180deg,#dce9e8,#8fa8aa);clip-path:polygon(0 55%,12% 28%,25% 52%,42% 12%,58% 46%,73% 22%,88% 48%,100% 20%,100% 100%,0 100%)}
+#center{background:linear-gradient(90deg,#06131bed 0%,#081720bd 48%,#071019a8 100%)}
+.panel{background:linear-gradient(130deg,#10242bf5 0%,#13262bf2 52%,#541f25ed 100%);border:1px solid #d6bd8066}
+.panel:before{background:linear-gradient(#d7bd7d,#b62d34,transparent)}
+.eyebrow{color:#e0c98f}
+.panel h2 span{color:#e3c98d}
+#start{background:linear-gradient(135deg,#e4d2a2,#b9c8bb);border-color:#f1dfae}
+@media(max-width:600px){.train-scene{width:100%;right:-20%;opacity:.35}}
 .panel{position:relative;overflow:hidden;text-align:left;width:min(760px,calc(100% - 24px));padding:clamp(25px,5vw,52px);border:1px solid #b4d3ce55;border-radius:5px;background:linear-gradient(125deg,#08131bf2 0%,#0b1a20eF 65%,#10272be8 100%);box-shadow:0 28px 100px #000b}
 .panel:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#d2c18c,#6daaa5,transparent)}
 .eyebrow{font-size:10px;letter-spacing:5px;color:#a8c9c4;font-weight:800}
@@ -42,20 +55,20 @@ button:hover{transform:translateY(-2px);filter:brightness(1.08)}
 </head>
 <body>
 <div id="game"></div>
-<div id="title"><small>A CHRISTMAS NIGHTMARE</small><h1>THE MALL THAT NEVER SLEEPS</h1></div>
+<div id="title"><small>CHRISTMAS EVE · MIDNIGHT EXPEDITION</small><h1>THE MALL THAT NEVER SLEEPS</h1></div>
 <div id="hud"><div class="pill">RUN <b id="run">01</b></div><div class="pill">ARTEFACTS <b id="count">0 / 12</b></div></div>
 <div id="objective"><b>YOUR OBJECTIVE</b><br>Recover 12 artefacts, restore 3 power relays, then reach the extraction lift.<div id="hint">WASD / arrows to move · Mouse to look · E to interact · Shift to sprint</div></div>
 <div id="cross"></div><div id="toast"></div>
-<div id="center"><div class="panel"><div class="eyebrow">A CHRISTMAS NIGHTMARE · SOLO RUN</div><h2 id="panelTitle">THE MALL<br><span>THAT NEVER SLEEPS</span></h2><p id="panelText">On Christmas Eve, a shopping mall appears beneath a storm that never ends. The decorations are still lit, the shops are abandoned, and something is moving between the displays. Explore the changing mall, recover 12 lost artefacts, restore three power relays and unlock the extraction lift.</p><div class="subline">MERRY CHRISTMAS. YOU WERE NOT INVITED.</div><div class="menu-bottom"><button id="start">ENTER THE CHRISTMAS MALL&nbsp; →</button><div class="controls"><span class="keycap">W A S D</span><span class="keycap">↑ ↓ ← →</span><span class="keycap">MOUSE LOOK</span><span class="keycap">E INTERACT</span><span class="keycap">SHIFT SPRINT</span></div></div></div></div>
+<div id="center"><div class="panel"><div class="train-scene" aria-hidden="true"><div class="train-track"></div><div class="train"><div class="train-window"></div><div class="train-window two"></div><div class="train-lights"></div></div><div class="snowbank"></div></div><div class="eyebrow">CHRISTMAS EVE · THE MIDNIGHT MALL</div><h2 id="panelTitle">THE MALL<br><span>THAT NEVER SLEEPS</span></h2><p id="panelText">Christmas Eve. The last train passes a shopping mall that is not on any map. Its lights glow through the blizzard, its doors stand open, and the corridors are changing. Enter to search forgotten shops, impossible places and secret routes. Recover rare artefacts, restore the power and find an extraction route before the mall closes around you.</p><div class="subline">ONE LAST STOP. NO GUARANTEE OF A RETURN.</div><div class="menu-bottom"><button id="start">ENTER THE CHRISTMAS MALL&nbsp; →</button><div class="controls"><span class="keycap">W A S D</span><span class="keycap">↑ ↓ ← →</span><span class="keycap">MOUSE LOOK</span><span class="keycap">E INTERACT</span><span class="keycap">SHIFT SPRINT</span></div></div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const root=document.querySelector('#game'),overlay=document.querySelector('#center'),startBtn=document.querySelector('#start');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x071019);scene.fog=new THREE.FogExp2(0x071019,.022);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.position.set(0,1.7,10);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9ab8ca,0x11151a,1.1));
+scene.add(new THREE.HemisphereLight(0xb8d4e8,0x18202a,1.25));
 const ceilingLight=new THREE.PointLight(0x8ab8c8,42,60);ceilingLight.position.set(0,9,0);scene.add(ceilingLight);
-const player={x:0,z:12,yaw:0,pitch:0};let collected=0,active=false,won=false,run=1,monster,exitObj,items=[],relays=[],powered=0,clock=new THREE.Clock();
+const player={x:0,z:12,yaw:0,pitch:0};let collected=0,active=false,won=false,run=1,monster,exitObj,items=[],relays=[],powered=0,clock=new THREE.Clock(),snow=null,snowVel=[];
 const mats={floor:new THREE.MeshStandardMaterial({color:0x29353b,roughness:.34,metalness:.32}),wall:new THREE.MeshStandardMaterial({color:0x202d35,roughness:.75}),glass:new THREE.MeshStandardMaterial({color:0x31515a,metalness:.5,roughness:.2}),gold:new THREE.MeshStandardMaterial({color:0xd6bd79,emissive:0x59421a,emissiveIntensity:.7,metalness:.65,roughness:.25})};
 function box(x,y,z,sx,sy,sz,mat,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;scene.add(m);return m}
 function makeMall(){
@@ -73,12 +86,22 @@ function makeMall(){
   const col=box(side*(9+Math.random()*2),2.7,z,1.1,5.4,1.1,mats.wall);
   const lamp=new THREE.PointLight(i%3?0x7aaebc:0xc99a70,10,17);lamp.position.set(x-side*4,4,z);scene.add(lamp);
  }
- // Three themed sealed-looking passages that become explorable side wings
+ // Six explorable secret wings. Their themes are shuffled on every run.
  const themes=['ABANDONED SCHOOL','NIGHT HOSPITAL','SUNKEN AQUARIUM','OLD HOTEL','UNDERGROUND CITY','INDOOR FOREST'];
- themes.sort(()=>Math.random()-.5);
- themes.slice(0,3).forEach((t,i)=>{const z=-22+i*22;box(i===1?42:-42,2.4,z,1,4.8,10,mats.wall);const arch=box(i===1?41.3:-41.3,2.6,z,1.3,5.2,8,new THREE.MeshStandardMaterial({color:0x263f47,emissive:0x102b33}));arch.userData.theme=t;});
+ const shuffled=themes.slice().sort(()=>Math.random()-.5),zoneColors=[0x526c80,0x547b86,0x287b91,0x79604c,0x665b79,0x3d7554];
+ for(let si=0;si<2;si++)for(let zi=0;zi<3;zi++){const side=si===0?-1:1,z=-27+zi*27,x=side*32,theme=shuffled[si*3+zi],col=zoneColors[themes.indexOf(theme)];
+ const wingFloor=new THREE.Mesh(new THREE.PlaneGeometry(12,16),new THREE.MeshStandardMaterial({color:col,roughness:.9}));wingFloor.rotation.x=-Math.PI/2;wingFloor.position.set(x,.015,z);scene.add(wingFloor);
+ box(x+side*6,2.5,z,1,5,16,mats.wall);box(x,2.5,z-8,12,5,1,mats.wall);box(x,2.5,z+8,12,5,1,mats.wall);box(x-side*6,4.7,z,12,.5,1,mats.wall);
+ box(x-side*5.3,4.2,z-6,2,.5,.2,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.3}));
+ for(let k=0;k<4;k++)box(x+(Math.random()-.5)*7,.7+Math.random(),z+(Math.random()-.5)*10,1+Math.random()*1.6,1+Math.random()*1.5,1,new THREE.MeshStandardMaterial({color:col,roughness:.85}));
+ const glow=new THREE.PointLight(col,12,15);glow.position.set(x,3,z);scene.add(glow);
+ }
  // decorative benches and planters
  for(let i=0;i<12;i++){const z=-30+i*5;box(Math.sin(i*2)*7,.45,z,3,.8,1.1,new THREE.MeshStandardMaterial({color:0x465258}));}
+ // 3D snowfall drifting through the mall atrium and open roof sections.
+ const snowGeo=new THREE.BufferGeometry(),snowCount=1000,snowPositions=new Float32Array(snowCount*3);snowVel=[];
+ for(let i=0;i<snowCount;i++){snowPositions[i*3]=(Math.random()-.5)*82;snowPositions[i*3+1]=Math.random()*10;snowPositions[i*3+2]=(Math.random()-.5)*78;snowVel.push(.65+Math.random()*1.8);}
+ snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPositions,3));snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xeaf7ff,size:.11,transparent:true,opacity:.88,depthWrite:false}));scene.add(snow);
  // artefacts
  for(let i=0;i<12;i++){const a=new THREE.Group();const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.42,1),mats.gold);core.castShadow=true;a.add(core);const ring=new THREE.Mesh(new THREE.TorusGeometry(.65,.045,8,24),new THREE.MeshStandardMaterial({color:0x8bd5cf,emissive:0x2a7771,emissiveIntensity:1.2}));ring.rotation.x=Math.PI/2;a.add(ring);a.position.set((Math.random()-.5)*68,1.4,(Math.random()-.5)*70);scene.add(a);items.push(a);}
  // Three power relays must be restored to unlock extraction.
@@ -118,7 +141,7 @@ document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElemen
 renderer.domElement.addEventListener('click',()=>{if(active)renderer.domElement.requestPointerLock?.();});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*.0022;player.pitch=Math.max(-.6,Math.min(.6,player.pitch-e.movementY*.0018));}});
 startBtn.addEventListener('click',()=>{if(won){resetRun();won=false;}active=true;overlay.style.display='none';renderer.domElement.requestPointerLock?.();});
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(active){
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(snow){const p=snow.geometry.attributes.position;for(let i=0;i<p.count;i++){p.array[i*3+1]-=snowVel[i]*dt;if(p.array[i*3+1]<.05){p.array[i*3+1]=9+Math.random()*2;p.array[i*3]=(Math.random()-.5)*82;p.array[i*3+2]=(Math.random()-.5)*78;}}p.needsUpdate=true;}if(active){
  // Camera-relative movement: W/up = forward, S/down = backward,
  // A/left = strafe left, D/right = strafe right.
  const forward=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
